@@ -87,6 +87,25 @@ npm run db:migrate -w backend
 - Back up PostgreSQL, monitor application and database health, and rotate credentials. Do not expose the database publicly.
 - Use a dedicated managed session store/table in production and configure rate limiting at the edge for multiple replicas.
 
+### Deploying to Vercel
+
+The repository includes Vercel configuration for the Vite frontend and an Express serverless function. Import the repository into Vercel with the repository root as the project root; do not set `frontend` or `backend` as the root directory.
+
+1. Configure these environment variables in the Vercel project for each deployment environment:
+   - `DATABASE_URL`: production PostgreSQL connection string.
+   - `SESSION_SECRET`: a unique random value of at least 32 characters.
+   - `NODE_ENV`: `production`.
+2. Before deploying, apply the checked-in database migrations to the production database from a trusted local environment:
+
+   ```sh
+   DATABASE_URL="your-production-database-url" npx prisma migrate deploy --schema backend/prisma/schema.prisma
+   ```
+
+3. Deploy from the Vercel dashboard or with the Vercel CLI. Vercel builds the frontend into `frontend/dist`; requests to `/api/*` are handled by the Express function.
+4. Verify the deployment at `/api/health`. It should return `{"status":"ok"}`.
+
+Keep the frontend and API on the same Vercel origin so session cookies work. If using a separate frontend domain, configure `CLIENT_ORIGIN` to its exact HTTPS origin and review cookie settings before deployment. Never paste production secrets into source files or commit them.
+
 ## Scripts
 
 | Command | Purpose |
