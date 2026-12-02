@@ -2,6 +2,7 @@ import { jsx, jsxs } from "react/jsx-runtime";
 import { useState } from "react";
 import {
   BookOpen,
+  CalendarCheck,
   ChartNoAxesCombined,
   GraduationCap,
   LayoutDashboard,
@@ -21,6 +22,7 @@ const navigation = [
   { key: "subjects", label: "Subjects", icon: BookOpen, roles: ["ADMIN", "TEACHER"] },
   { key: "exams", label: "Examinations", icon: NotebookTabs, roles: ["ADMIN", "TEACHER", "STUDENT"] },
   { key: "marks", label: "Marks entry", icon: GraduationCap, roles: ["ADMIN", "TEACHER"] },
+  { key: "attendance", label: "Attendance", icon: CalendarCheck, roles: ["ADMIN", "TEACHER", "STUDENT", "PARENT"] },
   { key: "results", label: "Results & reports", icon: ChartNoAxesCombined, roles: ["ADMIN", "TEACHER", "STUDENT"] },
   { key: "teachers", label: "Teaching staff", icon: Users, roles: ["ADMIN"] },
   { key: "settings", label: "School settings", icon: Settings, roles: ["ADMIN"] }

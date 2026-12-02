@@ -15,6 +15,7 @@ import { schoolRouter } from "./routes/school.js";
 import { studentsRouter } from "./routes/students.js";
 import { examsRouter } from "./routes/exams.js";
 import { dashboardRouter } from "./routes/dashboard.js";
+import { attendanceRouter } from "./routes/attendance.js";
 
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret || sessionSecret.length < 32) {
@@ -52,10 +53,18 @@ app.use("/api/auth/signup", rateLimit({ windowMs: 15 * 60 * 1e3, limit: 5, stand
 app.use("/api/auth/forgot-password", rateLimit({ windowMs: 15 * 60 * 1e3, limit: 5, standardHeaders: true, legacyHeaders: false }));
 app.use("/api/auth", authRouter);
 app.use("/api", authenticate);
+app.use("/api", (req, res, next) => {
+  if (req.user.role === "PARENT" && req.path !== "/attendance" && !req.path.startsWith("/attendance/")) {
+    res.status(403).json({ error: "Parent accounts can only access their linked student's attendance" });
+    return;
+  }
+  next();
+});
 app.use("/api/school", schoolRouter);
 app.use("/api/students", studentsRouter);
 app.use("/api/exams", examsRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/attendance", attendanceRouter);
 app.use(notFound);
 app.use(errorHandler);
 

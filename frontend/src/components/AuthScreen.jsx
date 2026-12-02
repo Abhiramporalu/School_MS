@@ -35,6 +35,7 @@ export default function AuthScreen({ onLogin }) {
             role,
             ...(role === "TEACHER" ? { employeeNo: form.get("employeeNo") } : {}),
             ...(role === "STUDENT" ? { admissionNo: form.get("admissionNo") } : {}),
+            ...(role === "PARENT" ? { admissionNo: form.get("admissionNo") } : {}),
             phone: form.get("phone") || undefined
           })
         });
@@ -86,6 +87,7 @@ export default function AuthScreen({ onLogin }) {
             <label className="field"><span>Account type</span>
               <select name="role" value={role} onChange={(event) => { setRole(event.target.value); setError(""); }}>
                 <option value="STUDENT">Student</option>
+                <option value="PARENT">Parent / guardian</option>
                 <option value="TEACHER">Teacher</option>
                 <option value="ADMIN">Administrator</option>
               </select>
@@ -119,6 +121,7 @@ function RoleFields({ role }) {
   return (
     <>
       {role === "STUDENT" && <label className="field"><span>Admission number</span><input name="admissionNo" required maxLength={40} /></label>}
+      {role === "PARENT" && <label className="field"><span>Student admission number</span><input name="admissionNo" required maxLength={40} /><small>Use the guardian email already registered with the school. An administrator will approve the request.</small></label>}
       {role === "TEACHER" && <label className="field"><span>Employee number</span><input name="employeeNo" required maxLength={40} /></label>}
     </>
   );

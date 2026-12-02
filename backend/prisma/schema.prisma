@@ -11,6 +11,7 @@ enum Role {
   ADMIN
   TEACHER
   STUDENT
+  PARENT
 }
 
 enum StudentStatus {
@@ -38,16 +39,18 @@ enum RequestStatus {
 }
 
 model User {
-  id           String     @id @default(uuid())
-  email        String     @unique
-  passwordHash String
-  role         Role
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  teacher      Teacher?
-  student      Student?
-  auditEntries AuditLog[] @relation("AuditActor")
-  marksEntered Mark[]     @relation("MarksEnteredBy")
+  id                String       @id @default(uuid())
+  email             String       @unique
+  passwordHash      String
+  role              Role
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  teacher           Teacher?
+  student           Student?
+  parent            Parent?
+  auditEntries      AuditLog[]   @relation("AuditActor")
+  marksEntered      Mark[]       @relation("MarksEnteredBy")
+  attendanceEntered Attendance[] @relation("AttendanceEnteredBy")
 
   @@index([role])
 }
@@ -133,11 +136,13 @@ model Student {
 model Parent {
   id        String   @id @default(uuid())
   studentId String   @unique
+  userId    String?  @unique
   fullName  String
   phone     String?
   email     String?
   address   String?
   student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -332,13 +337,15 @@ model Result {
 }
 
 model Attendance {
-  id        String           @id @default(uuid())
-  studentId String
-  date      DateTime
-  status    AttendanceStatus
-  note      String?
-  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  createdAt DateTime         @default(now())
+  id          String           @id @default(uuid())
+  studentId   String
+  date        DateTime
+  status      AttendanceStatus
+  note        String?
+  enteredById String?
+  student     Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enteredBy   User?            @relation("AttendanceEnteredBy", fields: [enteredById], references: [id], onDelete: SetNull)
+  createdAt   DateTime         @default(now())
 
   @@unique([studentId, date])
   @@index([date, status])

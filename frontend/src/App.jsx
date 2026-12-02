@@ -13,6 +13,7 @@ const ExamsPage = lazy(() => import("./pages/Exams"));
 const MarksPage = lazy(() => import("./pages/Marks"));
 const ResultsPage = lazy(() => import("./pages/Results"));
 const SettingsPage = lazy(() => import("./pages/Settings"));
+const AttendancePage = lazy(() => import("./pages/Attendance"));
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -21,7 +22,10 @@ export default function App() {
 
   useEffect(() => {
     api("/auth/me")
-      .then((response) => setUser(response.user))
+      .then((response) => {
+        setUser(response.user);
+        if (response.user.role === "PARENT") setPage("attendance");
+      })
       .catch(() => undefined)
       .finally(() => setChecking(false));
   }, []);
@@ -34,9 +38,13 @@ export default function App() {
       setPage("dashboard");
     }
   }
+  function login(nextUser) {
+    setUser(nextUser);
+    setPage(nextUser.role === "PARENT" ? "attendance" : "dashboard");
+  }
 
   if (checking) return <div className="startup-loading"><span className="spinner" /><span>Opening your school workspace...</span></div>;
-  if (!user) return <AuthScreen onLogin={setUser} />;
+  if (!user) return <AuthScreen onLogin={login} />;
 
   return (
     <Frame user={user} page={page} onNavigate={setPage} onLogout={() => void logout()}>
@@ -50,6 +58,7 @@ export default function App() {
         {page === "marks" && <MarksPage />}
         {page === "results" && <ResultsPage isTeacher={user.role === "TEACHER"} />}
         {page === "settings" && <SettingsPage />}
+        {page === "attendance" && <AttendancePage role={user.role} />}
       </Suspense>
     </Frame>
   );

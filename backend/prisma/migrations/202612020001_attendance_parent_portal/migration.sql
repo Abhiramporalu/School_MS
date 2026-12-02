@@ -1,0 +1,19 @@
+ALTER TYPE "Role" ADD VALUE 'PARENT';
+
+ALTER TABLE "Parent"
+ADD COLUMN "userId" TEXT;
+
+CREATE UNIQUE INDEX "Parent_userId_key" ON "Parent"("userId");
+
+ALTER TABLE "Parent"
+ADD CONSTRAINT "Parent_userId_fkey"
+FOREIGN KEY ("userId") REFERENCES "User"("id")
+ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "Attendance"
+ADD COLUMN "enteredById" TEXT;
+
+ALTER TABLE "Attendance"
+ADD CONSTRAINT "Attendance_enteredById_fkey"
+FOREIGN KEY ("enteredById") REFERENCES "User"("id")
+ON DELETE SET NULL ON UPDATE CASCADE;

@@ -8,7 +8,7 @@ Base path: `/api`. Except for health and authentication endpoints, requests requ
 |---|---|---|---|
 | GET | `/health` | Public | Liveness probe |
 | POST | `/auth/login` | Public, rate-limited | Create a session |
-| POST | `/auth/signup` | Public, rate-limited | Submit an Admin, Teacher, or Student sign-up request for administrator approval |
+| POST | `/auth/signup` | Public, rate-limited | Submit an Admin, Teacher, Student, or Parent sign-up request for administrator approval |
 | POST | `/auth/forgot-password` | Public, rate-limited | Submit a password-help request for an existing login or active student with a registered email; response does not reveal whether the email is registered |
 | POST | `/auth/logout` | Authenticated | Destroy the current session |
 | GET | `/auth/me` | Authenticated | Return the current user profile |
@@ -20,7 +20,7 @@ Base path: `/api`. Except for health and authentication endpoints, requests requ
 
 Role failures return `403`; missing/expired sessions return `401`. Invalid input returns `400` with Zod validation details. Duplicate unique values return `409`.
 
-Sign-up requires a full name, email, password (12–128 characters), and requested role. Teacher requests also require an employee number; Student requests require an admission number. No user account is created until an administrator approves the request. Password-help requests use a generic public response; administrators must verify the requester out of band before sharing the one-time temporary password. For an active student with a registered email but no login, completing the request creates and links a student login before issuing the temporary password.
+Sign-up requires a full name, email, password (12–128 characters), and requested role. Teacher requests also require an employee number; Student and Parent requests require an admission number. A Parent account is linked only to the matching registered guardian email on an active student record. No user account is created until an administrator approves the request. Password-help requests use a generic public response; administrators must verify the requester out of band before sharing the one-time temporary password. For an active student with a registered email but no login, completing the request creates and links a student login before issuing the temporary password.
 
 ## School structure
 
@@ -65,6 +65,30 @@ The CSV importer expects `admissionNo`, `fullName`, `classId`, `sectionId`, `aca
 | GET | `/exams/:examId/subject-results/:examSubjectId` | Admin / assigned Teacher | Read a subject-only report, limited to assigned sections |
 
 Mark changes are recorded in `AuditLog` with actor, previous score, and new score. Marks cannot be changed after an exam is published. A student passes overall only when every required subject meets its passing mark. Equal total marks share rank.
+
+## Attendance
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/attendance/classes` | Admin / class Teacher | List attendance classes; teachers see only their homerooms |
+| GET | `/attendance?date=YYYY-MM-DD&classId=&sectionId=` | Authenticated | Read the selected class roster and attendance for a date, all school records for an admin date, or the authenticated Student/Parent's own attendance history |
+| PUT | `/attendance` | Class Teacher | Save or update the complete active class-section register for a date |
+
+Attendance entry is restricted to the assigned class teacher. A submitted register must contain each active student in that class section exactly once. Status values are `PRESENT`, `ABSENT`, `LATE`, and `EXCUSED`; dates are stored at UTC midnight. Parent accounts are approved by an administrator and linked to the guardian email on one active student record. Students and parents can only read that student's attendance; administrators can review all records.
+
+Example register request:
+
+```json
+{
+  "classId": "class-uuid",
+  "sectionId": "section-uuid",
+  "date": "2026-12-02",
+  "records": [
+    { "studentId": "student-uuid", "status": "PRESENT" },
+    { "studentId": "another-student-uuid", "status": "ABSENT" }
+  ]
+}
+```
 
 Example mark request:
 

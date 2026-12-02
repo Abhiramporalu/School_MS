@@ -18,7 +18,7 @@ const registrationSchema = z.object({
   email: emailSchema,
   password: z.string().min(12).max(128),
   fullName: z.string().trim().min(2).max(120),
-  role: z.enum(["ADMIN", "TEACHER", "STUDENT"]),
+  role: z.enum(["ADMIN", "TEACHER", "STUDENT", "PARENT"]),
   employeeNo: z.string().trim().min(1).max(40).optional(),
   admissionNo: z.string().trim().min(1).max(40).optional(),
   phone: z.string().trim().max(30).optional()
@@ -26,8 +26,8 @@ const registrationSchema = z.object({
   if (request.role === "TEACHER" && !request.employeeNo) {
     context.addIssue({ code: "custom", path: ["employeeNo"], message: "Employee number is required for teacher registration" });
   }
-  if (request.role === "STUDENT" && !request.admissionNo) {
-    context.addIssue({ code: "custom", path: ["admissionNo"], message: "Admission number is required for student registration" });
+  if ((request.role === "STUDENT" || request.role === "PARENT") && !request.admissionNo) {
+    context.addIssue({ code: "custom", path: ["admissionNo"], message: "Admission number is required for student and parent registration" });
   }
 });
 
@@ -84,7 +84,7 @@ authRouter.post("/login", asyncRoute(async (req, res) => {
   const { email, password } = credentialsSchema.parse(req.body);
   const user = await prisma.user.findUnique({
     where: { email },
-    include: { teacher: true, student: true }
+    include: { teacher: true, student: true, parent: true }
   });
   if (!user || !await bcrypt.compare(password, user.passwordHash)) {
     res.status(401).json({ error: "Email or password is incorrect" });
@@ -99,8 +99,8 @@ authRouter.post("/login", asyncRoute(async (req, res) => {
       id: user.id,
       email: user.email,
       role: user.role,
-      fullName: user.teacher?.fullName ?? user.student?.fullName ?? "School administrator",
-      profileId: user.teacher?.id ?? user.student?.id ?? null
+      fullName: user.teacher?.fullName ?? user.student?.fullName ?? user.parent?.fullName ?? "School administrator",
+      profileId: user.teacher?.id ?? user.student?.id ?? user.parent?.id ?? null
     }
   });
 }));
@@ -144,6 +144,22 @@ authRouter.post("/admin/registration-requests/:id/approve", authenticate, adminO
         throw new HttpError(409, "This student record cannot be linked to the requested account");
       }
     }
+    let existingParent = null;
+    if (request.requestedRole === Role.PARENT) {
+      if (!request.admissionNo) throw new HttpError(400, "Parent request is missing the student's admission number");
+      const student = await tx.student.findUnique({
+        where: { admissionNo: request.admissionNo },
+        include: { parent: true }
+      });
+      if (!student || student.status !== StudentStatus.ACTIVE) {
+        throw new HttpError(404, "Active student record not found for this admission number");
+      }
+      existingParent = student.parent;
+      if (!existingParent || existingParent.email?.toLowerCase() !== request.email) {
+        throw new HttpError(409, "The request email must match the guardian email on the student record");
+      }
+      if (existingParent.userId) throw new HttpError(409, "This guardian record is already linked to a portal account");
+    }
 
     const user = await tx.user.create({
       data: { email: request.email, passwordHash: request.passwordHash, role: request.requestedRole }
@@ -169,6 +185,8 @@ authRouter.post("/admin/registration-requests/:id/approve", authenticate, adminO
           }
         });
       }
+    } else if (request.requestedRole === Role.PARENT && existingParent) {
+      await tx.parent.update({ where: { id: existingParent.id }, data: { userId: user.id } });
     }
     await tx.registrationRequest.update({
       where: { id: request.id },
@@ -199,7 +217,11 @@ authRouter.get("/admin/password-reset-requests", authenticate, adminOnly, asyncR
   const results = await Promise.all(requests.map(async (request) => {
     const user = await prisma.user.findUnique({
       where: { email: request.email },
-      include: { teacher: { select: { fullName: true } }, student: { select: { fullName: true } } }
+      include: {
+        teacher: { select: { fullName: true } },
+        student: { select: { fullName: true } },
+        parent: { select: { fullName: true } }
+      }
     });
     const unlinkedStudent = user ? null : await prisma.student.findFirst({
       where: { email: request.email, userId: null, status: StudentStatus.ACTIVE },
@@ -208,7 +230,7 @@ authRouter.get("/admin/password-reset-requests", authenticate, adminOnly, asyncR
     return {
       id: request.id,
       email: request.email,
-      fullName: user?.teacher?.fullName ?? user?.student?.fullName ?? unlinkedStudent?.fullName ?? "School administrator",
+      fullName: user?.teacher?.fullName ?? user?.student?.fullName ?? user?.parent?.fullName ?? unlinkedStudent?.fullName ?? "School administrator",
       role: user?.role ?? (unlinkedStudent ? Role.STUDENT : null),
       requiresAccountCreation: Boolean(unlinkedStudent),
       createdAt: request.createdAt
@@ -268,7 +290,7 @@ authRouter.get("/me", asyncRoute(async (req, res) => {
   }
   const user = await prisma.user.findUnique({
     where: { id: req.session.userId },
-    include: { teacher: true, student: true }
+    include: { teacher: true, student: true, parent: true }
   });
   if (!user) {
     res.status(401).json({ error: "Session is no longer valid" });
@@ -279,8 +301,8 @@ authRouter.get("/me", asyncRoute(async (req, res) => {
       id: user.id,
       email: user.email,
       role: user.role,
-      fullName: user.teacher?.fullName ?? user.student?.fullName ?? "School administrator",
-      profileId: user.teacher?.id ?? user.student?.id ?? null
+      fullName: user.teacher?.fullName ?? user.student?.fullName ?? user.parent?.fullName ?? "School administrator",
+      profileId: user.teacher?.id ?? user.student?.id ?? user.parent?.id ?? null
     }
   });
 }));

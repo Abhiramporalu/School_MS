@@ -262,6 +262,15 @@ tbody td strong { color: #364257; font-weight: 600; }
 .date-cell { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .date-cell svg { color: #8c96da; }
 .marks-controls { padding: 15px; margin-bottom: 15px; display: grid; grid-template-columns: minmax(200px, 1fr) minmax(200px, 1fr) auto; gap: 12px; align-items: end; }
+.attendance-controls { padding: 15px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.attendance-controls .field { flex: 1 1 180px; }
+.attendance-controls .button { flex: 0 0 auto; }
+.attendance-summary { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 15px; }
+.attendance-summary-card { min-width: 105px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 1px solid #edf0f5; border-radius: 9px; }
+.attendance-summary-card strong { color: #3a465b; font-size: 15px; }
+.attendance-summary-total { margin-left: auto; color: #8995a8; font-size: 9px; }
+.attendance-status-select { min-width: 110px; height: 30px; border: 1px solid #e4e8ef; border-radius: 6px; padding: 0 8px; background: #fff; color: #59667b; font-size: 10px; text-transform: capitalize; }
+.attendance-student-caption { display: flex; align-items: center; gap: 6px; margin: 12px 2px; color: #8995a8; font-size: 10px; }
 .mark-context { font-size: 9px; color: #8c97a8; display: flex; gap: 7px; align-items: center; padding-bottom: 10px; white-space: nowrap; }
 .mark-context svg { color: #6975db; }
 .marks-input { width: 100px; height: 30px; }
