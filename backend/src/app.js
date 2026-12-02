@@ -28,7 +28,7 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+  origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5174",
   credentials: true
 }));
 app.use(express.json({ limit: "1mb" }));

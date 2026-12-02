@@ -26,7 +26,7 @@ A full-stack school administration and examination portal built with React, Java
    ```env
    DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
    SESSION_SECRET="replace-with-a-long-random-secret-at-least-32-characters"
-   CLIENT_ORIGIN="http://localhost:5173"
+   CLIENT_ORIGIN="http://localhost:5174"
    PORT=4000
    NODE_ENV="development"
    SEED_ADMIN_PASSWORD="replace-before-seeding"
@@ -60,7 +60,7 @@ A full-stack school administration and examination portal built with React, Java
    npm run dev
    ```
 
-   Open `http://localhost:5173`. The API listens at `http://localhost:4000`; Vite proxies `/api` requests to it.
+   Open `http://localhost:5174`. The API listens at `http://localhost:4000`; Vite proxies `/api` requests to it.
 
 ### Demo accounts
 
