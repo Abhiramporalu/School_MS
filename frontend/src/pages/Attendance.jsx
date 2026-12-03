@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { EmptyState, ErrorBanner, LoadingState, PageHeading } from "../components/Frame";
 
 const statuses = ["PRESENT", "ABSENT", "LATE", "EXCUSED"];
-
+//note
 function localDate() {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
