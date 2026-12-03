@@ -1,3 +1,4 @@
+//jsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { Check, ClipboardList, Save } from "lucide-react";
